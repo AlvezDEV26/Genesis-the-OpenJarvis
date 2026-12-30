@@ -1,0 +1,9 @@
+{
+  "SilenceMs": 800,
+  "Threshold": 420,
+  "BargeIn": false,
+  "Speaker": 0,
+  "TimeoutSeconds": 300,
+  "NemoBin": "%USERPROFILE%\\AppData\\Local\\Programs\\NeMoSpeech\\bin",
+  "Models": "%USERPROFILE%\\AppData\\Local\\NeMoSpeech\\models\\nvidia"
+}

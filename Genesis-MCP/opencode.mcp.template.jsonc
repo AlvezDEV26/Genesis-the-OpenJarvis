@@ -1,0 +1,21 @@
+﻿{
+  "mcp": {
+    "servers": {
+      "genesis": {
+        "type": "local",
+        "command": [
+          "C:/CAMINHO/Genesis-Suite/Genesis-MCP/.venv/Scripts/python.exe",
+          "-E",
+          "-s",
+          "-B",
+          "C:/CAMINHO/Genesis-Suite/Genesis-MCP/run.py"
+        ],
+        "codemode": false,
+        "timeout": { "startup": 30000, "catalog": 15000, "execution": 30000 }
+      }
+    }
+  },
+  "permissions": [
+    { "action": "genesis_*", "resource": "*", "effect": "ask" }
+  ]
+}

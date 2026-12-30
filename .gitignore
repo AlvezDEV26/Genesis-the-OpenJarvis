@@ -1,0 +1,24 @@
+﻿# Python/runtime
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+.local/
+.pytest_cache/
+.mypy_cache/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Local runtime (do not publish personal data)
+Genesis-Voice/bin/session.json
+Genesis-Voice/bin/temp/
+Genesis-Voice/bin/engine/logs/
+**/*.log
+**/*.env
+**/*.env.*
