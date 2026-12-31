@@ -1,0 +1,72 @@
+{
+  "name": "ai-genesis",
+  "productName": "AI Gênesis",
+  "version": "1.0.0",
+  "description": "Instalação e gerenciamento do ecossistema Gênesis no Windows",
+  "author": "Genesis-the-OpenJarvis",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "stage": "node scripts/stage.js",
+    "dist": "npm run stage && electron-builder --win nsis --x64 --publish never && npm run verify",
+    "test:integration": "node tests/integration.js",
+    "test:ui": "electron . --check-window",
+    "verify": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "jsonc-parser": "3.3.1",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "pngjs": "7.0.0"
+  },
+  "build": {
+    "appId": "com.openjarvis.genesis",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "ui/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "payload",
+        "to": "suite"
+      }
+    ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "compression": "normal",
+    "win": {
+      "icon": "ui/genesis.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "AI-Genesis"
+    },
+    "nsis": {
+      "artifactName": "AI-Genesis-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046"
+    }
+  }
+}

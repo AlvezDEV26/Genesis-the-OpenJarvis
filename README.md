@@ -1,5 +1,7 @@
 ﻿# Genesis Suite (pacote de distribuição)
 
+Use **AI-Genesis-Setup.exe** na pasta de distribuição para instalar pelo painel Electron. Não é necessário instalar Python, uv ou ferramentas de desenvolvimento para usar o aplicativo. Consulte o [guia do AI Gênesis, dos testes e do build](desktop/README.md).
+
 Esta pasta reúne os componentes do Genesis Suite para Windows 11:
 
 - **OpenCode-Infinite.exe** — já incluído (não modificado por este pacote).
@@ -22,7 +24,9 @@ Os atalhos de desktop usam o mesmo comando dos atalhos originais, apenas com o c
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy RemoteSigned -File "<config>\Genesis-Mode.ps1" -Mode SAFE|JARVIS -Show
 ```
 
-## Instalação recomendada (automatizada)
+## Procedimento legado em PowerShell
+
+Os scripts originais são mantidos para referência. O painel Electron faz o provisionamento e preserva comentários JSONC. O instalador legado em PowerShell reserializa a configuração e não define o protocolo exigido pela nova distribuição.
 
 1. Instale pré-requisitos (ver abaixo).
 2. Abra PowerShell e execute:

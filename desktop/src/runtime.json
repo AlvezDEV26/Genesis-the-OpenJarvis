@@ -1,0 +1,117 @@
+[
+  {
+    "name": "concrt140.dll",
+    "size": 324208,
+    "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
+  },
+  {
+    "name": "cublas64_13.dll",
+    "size": 50288240,
+    "sha256": "5d083083cdd613577496791dd96d00fe3a78c955684b53ca46a8ffa3e0b1e170"
+  },
+  {
+    "name": "cublasLt64_13.dll",
+    "size": 477896816,
+    "sha256": "e1c26671801ecd435baf97c6e9cfe28196cf55005c2039356b48030b09ce5dd5"
+  },
+  {
+    "name": "ggml-base.dll",
+    "size": 730624,
+    "sha256": "e4589ccb29f16cb355231f7751a331cc30fcdb7539dff7bcf24adb438d6dcae0"
+  },
+  {
+    "name": "ggml-cpu.dll",
+    "size": 1120256,
+    "sha256": "01949499de0b3916876e5e0350e970c73dd621420570f3b5c5d6a9de1e9bd72e"
+  },
+  {
+    "name": "ggml-cuda.dll",
+    "size": 140006912,
+    "sha256": "e72ba9bcaaa342eb1285a498d9de5e353a390bc2130709b3613a1a9ac3f8b3b3"
+  },
+  {
+    "name": "ggml.dll",
+    "size": 61440,
+    "sha256": "46b79001312a28be5eeb4f89a849164e045bfd344284af5448e98b15cdc5b794"
+  },
+  {
+    "name": "llama.dll",
+    "size": 3608576,
+    "sha256": "c88e0c1633d83f852e60750ea20c82f6c5100d0659511e10056d9c84e2945dc5"
+  },
+  {
+    "name": "msvcp140_1.dll",
+    "size": 35952,
+    "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+  },
+  {
+    "name": "msvcp140_2.dll",
+    "size": 280200,
+    "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9"
+  },
+  {
+    "name": "msvcp140_atomic_wait.dll",
+    "size": 50304,
+    "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479"
+  },
+  {
+    "name": "msvcp140_codecvt_ids.dll",
+    "size": 31872,
+    "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
+  },
+  {
+    "name": "msvcp140.dll",
+    "size": 557728,
+    "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+  },
+  {
+    "name": "nemo_speech_asr_c-3.dll",
+    "size": 61952,
+    "sha256": "100b5039da7b1f717ec095d78c5514dee0f105d4476bc4b67e2d14307d2f0629"
+  },
+  {
+    "name": "nemo_speech_asr.dll",
+    "size": 7148544,
+    "sha256": "9f88a141b085867fb85f701076f621b643326f9d8a93ad7e2234e63c3bd5181f"
+  },
+  {
+    "name": "nemo_speech_nmt_c.dll",
+    "size": 23552,
+    "sha256": "915fac01a4d62f3c2e7589b7f75d33ad39902864f45dd14567bb49316df0880d"
+  },
+  {
+    "name": "nemo_speech_nmt.dll",
+    "size": 249344,
+    "sha256": "7b4500ec751f09c161c31bddde5a8903733a6eae06ec25f4b235944f7599048d"
+  },
+  {
+    "name": "nemo_speech_speechlm.dll",
+    "size": 5640704,
+    "sha256": "1ee01e07388aeea93704cc1a3a0b4fafb6b75de6327966b46dae51fcad3e3cd1"
+  },
+  {
+    "name": "nemo_speech_tts.dll",
+    "size": 22797824,
+    "sha256": "5aa86542618ebc837aa73f2b63f1b6c7460039018703549a8936ff64840c02e4"
+  },
+  {
+    "name": "nemo-speech.exe",
+    "size": 3748864,
+    "sha256": "3cad7f25980e5192425f7057167d54a2c3c3832181e6587ad636b4b964612843"
+  },
+  {
+    "name": "vcomp140.dll",
+    "size": 193152,
+    "sha256": "55aba23cdcd6484fbb06f4155b8ca75adfce7a881f10afd0c49457165e677164"
+  },
+  {
+    "name": "vcruntime140_1.dll",
+    "size": 49792,
+    "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+  },
+  {
+    "name": "vcruntime140.dll",
+    "size": 124544,
+    "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+  }
+]

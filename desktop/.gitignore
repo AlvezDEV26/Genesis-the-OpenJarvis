@@ -1,0 +1,11 @@
+node_modules/
+work/
+release/
+payload/
+*.part
+*.bak*
+**/session.json
+**/settings.json
+**/*.log
+**/.env*
+**/.venv/
