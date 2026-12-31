@@ -108,3 +108,36 @@ test('remove é seguro quando a skill não existe', async t => {
   const s = await skill.status(ctx)
   assert.equal(s.installed, false)
 })
+
+
+test('status não quebra quando o diretório de origem está ausente', async t => {
+  const {root} = await mk(t)
+  const old = process.env.XDG_CONFIG_HOME
+  process.env.XDG_CONFIG_HOME = path.join(root, 'xdg')
+  t.after(() => { if (old === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = old })
+  const ctx = {home: path.join(root, 'home'), suite: path.join(root, 'suite-ausente')}
+  const s = await skill.status(ctx)
+  assert.equal(s.installed, false)
+  assert.equal(s.sameAsSource, false)
+  assert.match(s.path, /genesis[\\/]SKILL\.md$/)
+})
+
+test('install funciona mesmo sem OpenCode detectado (apenas cria dirs e copia)', async t => {
+  const {root, suite, content} = await mk(t)
+  const old = process.env.XDG_CONFIG_HOME
+  process.env.XDG_CONFIG_HOME = path.join(root, 'xdg')
+  t.after(() => { if (old === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = old })
+  // home sem .config/opencode pré-existente
+  const ctx = {home: path.join(root, 'home-vazio'), suite}
+  const result = await skill.install(ctx)
+  assert.equal(await fs.readFile(result.path, 'utf8'), content)
+})
+
+test('install falha com mensagem clara quando o pacote não tem a skill', async t => {
+  const {root} = await mk(t)
+  const old = process.env.XDG_CONFIG_HOME
+  process.env.XDG_CONFIG_HOME = path.join(root, 'xdg')
+  t.after(() => { if (old === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = old })
+  const ctx = {home: path.join(root, 'home'), suite: path.join(root, 'suite-vazio')}
+  await assert.rejects(() => skill.install(ctx), /Skill do Gênesis não encontrada no pacote/)
+})

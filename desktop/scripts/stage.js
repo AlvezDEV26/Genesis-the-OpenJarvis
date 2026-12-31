@@ -39,11 +39,11 @@ async function stage() {
   const bin=path.join(out,'Genesis-Voice','bin')
   const data=JSON.parse((await fs.readFile(path.join(source,'Genesis-Voice/bin/settings.json'),'utf8')).replace(/^\uFEFF/,''))
   const {SilenceMs,Threshold,BargeIn,Speaker,TimeoutSeconds}=data
-  ensure([SilenceMs,Threshold,Speaker,TimeoutSeconds].every(Number.isInteger) && typeof BargeIn==='boolean','Template de voz invÃ¡lido.')
+  ensure([SilenceMs,Threshold,Speaker,TimeoutSeconds].every(Number.isInteger) && typeof BargeIn==='boolean','Template de voz inválido.')
   await fs.writeFile(path.join(bin,'settings.json'),JSON.stringify({SilenceMs,Threshold,BargeIn,Speaker,TimeoutSeconds}))
   execFileSync(path.join(process.env.SystemRoot,'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
     ['/nologo','/target:exe','/platform:x64','/out:'+path.join(bin,'VoiceProbe.exe'),path.resolve('scripts/VoiceProbe.cs')],{stdio:'inherit'})
-  console.log('Componentes de distribuiÃ§Ã£o conferidos.')
+  console.log('Componentes de distribuição conferidos.')
 }
 stage().catch(err=>{ console.error(err.message);process.exitCode=1 })
 

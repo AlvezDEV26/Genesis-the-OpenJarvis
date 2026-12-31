@@ -1,6 +1,6 @@
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const {Problem, ensure, directory, hash, file} = require('./core')
+const {ensure, directory, hash, file} = require('./core')
 
 const source = ctx => path.join(ctx.suite, 'skill', 'genesis', 'SKILL.md')
 const configHome = ctx => process.env.XDG_CONFIG_HOME || path.join(ctx.home, '.config')
@@ -16,13 +16,16 @@ async function same(a, b) {
 async function status(ctx) {
   const p = paths(ctx)
   const src = source(ctx)
-  const installed = await file(p.file)
+  let installed = false
+  let sameAsSource = false
+  try { installed = await file(p.file) } catch { installed = false }
+  try { sameAsSource = installed && await file(src) ? await same(p.file, src) : false } catch { sameAsSource = false }
   return {
     installed,
     path: p.file,
     dir: p.dir,
     configHome: p.configHome,
-    sameAsSource: installed && await file(src) ? await same(p.file, src) : false
+    sameAsSource
   }
 }
 
@@ -43,7 +46,7 @@ async function remove(ctx) {
     const items = await fs.readdir(p.dir)
     if (items.length === 0) await fs.rmdir(p.dir)
   } catch (err) {
-    if (err.code !== 'ENOENT') throw err
+    if (err && err.code !== 'ENOENT') throw err
   }
   return {path: p.file, dir: p.dir}
 }
