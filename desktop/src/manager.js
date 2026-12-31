@@ -1,4 +1,4 @@
-const fs = require('node:fs/promises')
+﻿const fs = require('node:fs/promises')
 const path = require('node:path')
 const {randomUUID} = require('node:crypto')
 const {ensure,describe,directory,file,atomic} = require('./core')
@@ -12,7 +12,7 @@ const version=require('../package.json').version
 const names={mcp:'Genesis MCP',voice:'Genesis Voice'}
 const samePath=(a,b)=>a && b && path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase()
 function folder(ctx,kind,id) {
-  ensure(Object.hasOwn(names,kind) && /^[a-f0-9]{12}$/.test(id),'Inventário inválido. Confira a pasta de instalação.')
+  ensure(Object.hasOwn(names,kind) && /^[a-f0-9]{12}$/.test(id),'InventÃƒÂ¡rio invÃƒÂ¡lido. Confira a pasta de instalaÃƒÂ§ÃƒÂ£o.')
   return path.join(ctx.root,kind+'-'+id)
 }
 async function inventory(ctx) {
@@ -59,11 +59,11 @@ async function inspect(ctx) {
 }
 async function pick(ctx,key,name) {
   const state=await inventory(ctx)
-  if (key==='exe') ensure(await diag.product(name),'Escolha o executável instalado do OpenCode Infinite.')
+  if (key==='exe') ensure(await diag.product(name),'Escolha o executÃƒÂ¡vel instalado do OpenCode Infinite.')
   else {
-    ensure(key==='config','Seleção desconhecida.')
+    ensure(key==='config','SeleÃƒÂ§ÃƒÂ£o desconhecida.')
     await cfg.readConfig(name)
-    ensure(!state.mcp || samePath(state.mcp.config,name),'Remova primeiro o MCP gerenciado da configuração anterior.')
+    ensure(!state.mcp || samePath(state.mcp.config,name),'Remova primeiro o MCP gerenciado da configuraÃƒÂ§ÃƒÂ£o anterior.')
   }
   state[key]=name
   await save(ctx,state)
@@ -71,14 +71,21 @@ async function pick(ctx,key,name) {
 async function setMode(ctx,mode) {
   const state=await inventory(ctx)
   const {config}=await diag.locate(ctx,state)
-  ensure(config,'Localize a configuração do OpenCode.')
+  ensure(config,'Localize a configuraÃƒÂ§ÃƒÂ£o do OpenCode.')
   return cfg.setMode(ctx,config,mode)
+}
+async function injectSkill(ctx) {
+  const result=await skill.install(ctx)
+  return {...result,openCodeDetected:!!(await diag.locate(ctx,await inventory(ctx))).exe}
+}
+async function removeSkill(ctx) {
+  return skill.remove(ctx)
 }
 async function configChange(ctx,state,name,original,next) {
   const backup=await cfg.commit(name,original,next)
   try {
     if (state.mcp && !state.mcp.backup) {
-      ensure(backup,'O registro não foi modificado.')
+      ensure(backup,'O registro nÃƒÂ£o foi modificado.')
       state.mcp.backup=backup
       state.mcp.baseline=cfg.digest(original)
     }
@@ -92,7 +99,7 @@ async function configChange(ctx,state,name,original,next) {
 async function registerMcp(ctx,state,entry,command,open) {
   const prev=state.mcp
   const name=open.config || open.defaultConfig
-  ensure(!prev || samePath(prev.config,name),'Localize a configuração usada na instalação anterior.')
+  ensure(!prev || samePath(prev.config,name),'Localize a configuraÃƒÂ§ÃƒÂ£o usada na instalaÃƒÂ§ÃƒÂ£o anterior.')
   if (!open.config) {
     await directory(path.dirname(name))
     await fs.writeFile(name,'{}\n',{flag:'wx',mode:0o600})
@@ -111,9 +118,9 @@ async function registerMcp(ctx,state,entry,command,open) {
 async function detach(ctx,state) {
   const {config,backup,stamp,baseline}=state.mcp
   ensure(backup.startsWith(config+'.bak-genesis-') && path.dirname(backup)===path.dirname(config) && await file(backup),
-    'Restaure o backup original ao lado do arquivo de configuração antes de remover.')
+    'Restaure o backup original ao lado do arquivo de configuraÃƒÂ§ÃƒÂ£o antes de remover.')
   const original=await fs.readFile(backup,'utf8')
-  ensure(cfg.digest(original)===baseline,'O backup original foi alterado. Remoção interrompida.')
+  ensure(cfg.digest(original)===baseline,'O backup original foi alterado. RemoÃƒÂ§ÃƒÂ£o interrompida.')
   const current=await cfg.readConfig(config)
   const updated=cfg.unregister(current,original,stamp)
   delete state.mcp
@@ -121,31 +128,31 @@ async function detach(ctx,state) {
 }
 
 async function operate(ctx,kind,action) {
-  ensure(Object.hasOwn(names,kind) && ['install','repair','update','remove','test'].includes(action),'Operação desconhecida.')
+  ensure(Object.hasOwn(names,kind) && ['install','repair','update','remove','test'].includes(action),'OperaÃƒÂ§ÃƒÂ£o desconhecida.')
   const state=await inventory(ctx)
   const prev=state[kind]
   const previous=prev && folder(ctx,kind,prev.id)
   const {step,report}=ctx
   if (action==='update' && prev?.version===version) {
-    ensure(await checkFiles(previous,kind),'Versão atual com arquivos ausentes. Use Reparar.')
-    report('info',names[kind]+' já está na versão desta distribuição ('+version+').')
+    ensure(await checkFiles(previous,kind),'VersÃƒÂ£o atual com arquivos ausentes. Use Reparar.')
+    report('info',names[kind]+' jÃƒÂ¡ estÃƒÂ¡ na versÃƒÂ£o desta distribuiÃƒÂ§ÃƒÂ£o ('+version+').')
     return
   }
   if (kind==='voice' && previous) await ctx.checkClosed(previous)
   if (action==='test') {
     ensure(previous && await checkFiles(previous,kind),'Use Reparar para recuperar os arquivos ausentes.')
     if (kind==='voice') {
-      step('Testando síntese CUDA e reconhecimento')
+      step('Testando sÃƒÂ­ntese CUDA e reconhecimento')
       await voice.voiceProbe(previous)
-      report('ok','Síntese e reconhecimento confirmados em português.')
+      report('ok','SÃƒÂ­ntese e reconhecimento confirmados em portuguÃƒÂªs.')
     } else {
-      step('Verificando o servidor e o catálogo STDIO')
+      step('Verificando o servidor e o catÃƒÂ¡logo STDIO')
       await mcp.probe(previous)
       const doc=cfg.parse(await cfg.readConfig(prev.config)).value(cfg.serverPath)
       ensure(doc?.protocol===cfg.protocol && JSON.stringify(doc.command)===JSON.stringify(mcp.command(previous)),
-        'O catálogo local respondeu, mas o registro mudou. Repare o MCP.')
+        'O catÃƒÂ¡logo local respondeu, mas o registro mudou. Repare o MCP.')
       const live=await diag.service(ctx.services,ctx.home)
-      if(live==='connected') report('ok','Catálogo local e conexão com o OpenCode confirmados.')
+      if(live==='connected') report('ok','CatÃƒÂ¡logo local e conexÃƒÂ£o com o OpenCode confirmados.')
       else report('warn','O MCP respondeu localmente. Abra ou reinicie o OpenCode e verifique novamente.')
     }
     prev.checked=Date.now()
@@ -154,7 +161,7 @@ async function operate(ctx,kind,action) {
   }
   if (action==='remove') {
     ensure(previous,'Componente externo ou ausente. Nada foi removido.')
-    step('Preservando configurações e backup')
+    step('Preservando configuraÃƒÂ§ÃƒÂµes e backup')
     if (kind==='mcp') await detach(ctx,state)
     else {
       const settings=path.join(voice.bin(previous),'settings.json')
@@ -162,20 +169,20 @@ async function operate(ctx,kind,action) {
       delete state.voice
       await save(ctx,state)
     }
-    step('Enviando os arquivos gerenciados à Lixeira')
+    step('Enviando os arquivos gerenciados ÃƒÂ  Lixeira')
     await ctx.trash(previous)
     report('ok',names[kind]+' removido. Os backups foram preservados.')
     return
   }
   const hw=await diag.hardware(ctx.root)
-  ensure(hw.supported,'Esta distribuição requer Windows 11 x64.')
+  ensure(hw.supported,'Esta distribuiÃƒÂ§ÃƒÂ£o requer Windows 11 x64.')
   const open=await diag.locate(ctx,state)
   if (kind==='mcp') {
     ensure(open.exe,'Instale ou localize o OpenCode Infinite e tente de novo.')
-    ensure(!prev || samePath(prev.config,open.config),'Selecione a configuração da instalação anterior.')
+    ensure(!prev || samePath(prev.config,open.config),'Selecione a configuraÃƒÂ§ÃƒÂ£o da instalaÃƒÂ§ÃƒÂ£o anterior.')
     if (open.config) await cfg.readConfig(open.config)
-  } else ensure(hw.gpu?.supported,'Voice indisponível. Confira a GPU NVIDIA e o driver para CUDA 13. O MCP pode ser usado separadamente.')
-  ensure(hw.free>(kind==='voice'?4.5:1.2)*1024**3,'Espaço livre insuficiente. Libere espaço no volume do aplicativo.')
+  } else ensure(hw.gpu?.supported,'Voice indisponÃƒÂ­vel. Confira a GPU NVIDIA e o driver para CUDA 13. O MCP pode ser usado separadamente.')
+  ensure(hw.free>(kind==='voice'?4.5:1.2)*1024**3,'EspaÃƒÂ§o livre insuficiente. Libere espaÃƒÂ§o no volume do aplicativo.')
   const entry={id:randomUUID().replaceAll('-','').slice(0,12),version}
   const dir=folder(ctx,kind,entry.id)
   await fs.mkdir(dir)
@@ -189,16 +196,16 @@ async function operate(ctx,kind,action) {
       await registerMcp(ctx,state,entry,command,open)
       step('Consultando o OpenCode')
       const live=await diag.service(ctx.services,ctx.home)
-      if(live!=='connected') report('warn','Catálogo STDIO validado. Reinicie o OpenCode e atualize o diagnóstico para confirmar a conexão.')
-      else report('ok','O OpenCode informou que o Genesis MCP está conectado.')
+      if(live!=='connected') report('warn','CatÃƒÂ¡logo STDIO validado. Reinicie o OpenCode e atualize o diagnÃƒÂ³stico para confirmar a conexÃƒÂ£o.')
+      else report('ok','O OpenCode informou que o Genesis MCP estÃƒÂ¡ conectado.')
     } else {
       await voice.installVoice(ctx,dir,previous,hw.gpu)
       entry.checked=Date.now()
       state.voice=entry
       await save(ctx,state)
-      report('ok','O Voice sintetizou e reconheceu fala em português.')
+      report('ok','O Voice sintetizou e reconheceu fala em portuguÃƒÂªs.')
     }
-    if (previous) await ctx.trash(previous).catch(()=>report('warn','Feche o componente anterior. A pasta da versão antiga foi mantida.'))
+    if (previous) await ctx.trash(previous).catch(()=>report('warn','Feche o componente anterior. A pasta da versÃƒÂ£o antiga foi mantida.'))
   } catch(error) {
     // Never remove a directory that a committed entry or a config may reference.
     const active=await inventory(ctx)
@@ -213,4 +220,7 @@ async function operate(ctx,kind,action) {
     throw error
   }
 }
-module.exports={inspect,operate,inventory,pick,folder,setMode,registerMcp,detach,checkFiles}
+module.exports={inspect,operate,inventory,pick,folder,setMode,registerMcp,detach,checkFiles,injectSkill,removeSkill}
+
+
+

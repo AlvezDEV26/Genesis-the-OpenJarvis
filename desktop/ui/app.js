@@ -121,16 +121,26 @@ function overview() {
     '<div class="bar"><h2>Componentes</h2>'+go('components','Gerenciar')+'</div>'+panel(list)+
     (data.configError?'<p class="hint warn">'+text(data.configError)+'</p>':'')
 }
+function skillCard() {
+  const s=data.skill||{}
+  const installed=!!s.installed
+  const status=installed?chip('Instalada','ok'):chip('Não instalada','')
+  const action=button('skill',installed?'remove':'inject',installed?'Remover persona Gênesis':'Injetar persona Gênesis',installed?'danger':'primary')
+  const warning=data.open.exe?'':'<p class="hint warn">OpenCode não foi detectado. A skill ainda pode ser instalada e ficará pronta quando o OpenCode for instalado.</p>'
+  return '<div class="bar"><h2>Persona Gênesis</h2></div><article class="panel card"><div class="cardhead"><div class="pair">'+symbol('skill')+'<div><h3>Skill global do OpenCode</h3><p>Coloca a persona Gênesis na pasta global de skills do OpenCode. Não depende de instalar o MCP ou o Voice.</p></div></div>'+status+'</div>'+
+    '<p class="hint">Caminho global: '+text(s.path||'Não disponível')+'</p>'+warning+
+    '<div class="actions">'+action+'</div></article>'
+}
 function manage() {
   const field=(key,label,value)=>'<div class="field"><div><h3>'+label+'</h3><p>'+text(value||'Não localizado')+'</p></div>'+button('select',key,'Selecionar')+'</div>'
   return panel(field('exe','Executável do OpenCode',data.open.exe)+field('config','Configuração do OpenCode',data.open.config))+
     (data.configError?'<p class="hint warn">'+text(data.configError)+'</p>':'')+
+    skillCard()+
     '<div class="bar"><h2>Instalações</h2></div>'+components().map(c=>'<article class="panel card"><div class="cardhead"><div class="pair">'+symbol(c.id)+caption(c)+'</div>'+chip(...c.status)+'</div>'+
     '<div class="actions">'+controls(c,false)+(c.id==='mcp'&&data.mode?go('mode','Permissões'):'')+'</div>'+
-    (data[c.id]?.managed?'<p>Distribuição '+text(data[c.id].version)+' • Último teste aprovado em '+text(new Date(data[c.id].checked).toLocaleString('pt-BR'))+'</p>':'')+'</article>').join('')+
-    '<p class="hint">Atualizar aplica a versão incluída neste instalador. Instalar, reparar ou atualizar o MCP restaura SAFE MODE. O Voice baixa arquivos verificados da NVIDIA e do Hugging Face quando necessário.</p>'
-}
-function modes() {
+    (data[c.id]?.managed?'<p>Distribuição '+text(data[c.id].version)+' - Último teste aprovado em '+text(new Date(data[c.id].checked).toLocaleString('pt-BR'))+'</p>':'')+'</article>').join('')+
+    '<p class="hint">Atualizar aplica a versão incluída neste instalador. Instalar, reparar ou atualizar o MCP restaura SAFE MODE. O Voice baixa arquivos verificados da NVIDIA e do Hugging Face quando necessário. A skill Gênesis é controlada só pelo botão acima.</p>'
+}function modes() {
   const card=(mode,desc)=>'<article class="panel card '+(data.mode===mode?'selected ':'')+(mode==='JARVIS'?'risk':'')+'"><div class="line"><span class="'+(mode==='SAFE'?'ok':'warn')+'">'+icon(mode==='SAFE'?'mode':'warn')+'</span>'+
     (data.mode===mode?chip('Ativo',mode==='SAFE'?'ok':'warn'):'')+'</div><h2>'+mode+' MODE</h2><p>'+desc+'</p>'+
     button('mode',mode,'Ativar '+mode,mode==='SAFE'?'primary':'danger','',!data.mode||data.mode===mode)+'</article>'

@@ -30,7 +30,7 @@ async function launch(exe) {
   for (const key of Object.keys(env)) if (/^(ELECTRON_|NODE_OPTIONS|NODE_PATH)/i.test(key)) delete env[key]
   return new Promise((resolve,reject)=>{
     const child=spawn(exe,[],{cwd:path.dirname(exe),detached:true,stdio:'ignore',env})
-    child.once('error',()=>reject(new Problem('Não foi possível abrir o aplicativo. Confira o executável selecionado.')))
+    child.once('error',()=>reject(new Problem('NÃ£o foi possÃ­vel abrir o aplicativo. Confira o executÃ¡vel selecionado.')))
     child.once('spawn',()=>{child.unref();resolve()})
   })
 }
@@ -42,20 +42,34 @@ async function checkClosed(dir) {
 }
 async function action(ctx,task,key) {
   if(task==='diagnose') return
+  if(task==='skill') {
+    ensure(['inject','remove'].includes(key),'Ação de skill inválida.')
+    if(key==='inject') {
+      show('step','Instalando a persona Gênesis no OpenCode...')
+      const result=await manager.injectSkill(ctx)
+      if(!result.openCodeDetected) show('warn','OpenCode não foi detectado. A skill foi instalada mesmo assim e ficará pronta quando o OpenCode for instalado.')
+      show('ok','Persona Gênesis instalada em: '+result.path)
+    } else {
+      show('step','Removendo a persona Gênesis...')
+      const result=await manager.removeSkill(ctx)
+      show('ok','Persona Gênesis removida de: '+result.path)
+    }
+    return
+  }
   if(task==='select') {
-    ensure(['exe','config'].includes(key),'Seleção inválida.')
+    ensure(['exe','config'].includes(key),'SeleÃ§Ã£o invÃ¡lida.')
     const exe=key==='exe'
-    const selected=await dialog.showOpenDialog(win,{properties:['openFile'],title:exe?'Executável do OpenCode Infinite':'Configuração do OpenCode',
-      filters:[{name:exe?'Aplicativo':'Configuração',extensions:exe?['exe']:['jsonc','json']}]})
-    if(!selected.canceled) {await manager.pick(ctx,key,selected.filePaths[0]);show('ok','Seleção verificada e salva.')}
+    const selected=await dialog.showOpenDialog(win,{properties:['openFile'],title:exe?'ExecutÃ¡vel do OpenCode Infinite':'ConfiguraÃ§Ã£o do OpenCode',
+      filters:[{name:exe?'Aplicativo':'ConfiguraÃ§Ã£o',extensions:exe?['exe']:['jsonc','json']}]})
+    if(!selected.canceled) {await manager.pick(ctx,key,selected.filePaths[0]);show('ok','SeleÃ§Ã£o verificada e salva.')}
     return
   }
   if (task==='mode') {
     ensure(key==='JARVIS'||key==='SAFE','Modo desconhecido.')
-    if (key==='JARVIS' && !await approve('AI Gênesis','Ativar JARVIS MODE?',
-      'O OpenCode poderá usar ferramentas genesis_* sem confirmação individual, incluindo mouse, teclado e área de transferência. A mudança é global.','Ativar JARVIS MODE')) return
+    if (key==='JARVIS' && !await approve('AI GÃªnesis','Ativar JARVIS MODE?',
+      'O OpenCode poderÃ¡ usar ferramentas genesis_* sem confirmaÃ§Ã£o individual, incluindo mouse, teclado e Ã¡rea de transferÃªncia. A mudanÃ§a Ã© global.','Ativar JARVIS MODE')) return
     const mode=await manager.setMode(ctx,key)
-    show('ok',mode+' MODE confirmado pelo Genesis-Mode. Reinicie o OpenCode se a sessão não atualizar.')
+    show('ok',mode+' MODE confirmado pelo Genesis-Mode. Reinicie o OpenCode se a sessÃ£o nÃ£o atualizar.')
     return
   }
   if (task==='open') {
@@ -65,22 +79,22 @@ async function action(ctx,task,key) {
     else if(key==='voice' && state.voice) exe=path.join(manager.folder(ctx,key,state.voice.id),'bin','GenesisVoice.exe')
     else if(key==='setup') {
       exe=path.join(ctx.suite,'OpenCode-Infinite.exe')
-      ensure(await hash(exe)==='fab470b14892c62a99e5379b4fd12f73a7c9c18a1fc2009af597d096b74d90ab','O instalador do OpenCode não pôde ser verificado.')
+      ensure(await hash(exe)==='fab470b14892c62a99e5379b4fd12f73a7c9c18a1fc2009af597d096b74d90ab','O instalador do OpenCode nÃ£o pÃ´de ser verificado.')
     }
     ensure(exe,'Localize ou instale o aplicativo antes de abrir.')
     await launch(exe)
-    show('info',key==='setup'?'Conclua o instalador original e atualize o diagnóstico.':'Solicitação de abertura enviada ao Windows.')
+    show('info',key==='setup'?'Conclua o instalador original e atualize o diagnÃ³stico.':'SolicitaÃ§Ã£o de abertura enviada ao Windows.')
     return
   }
-  ensure(['install','repair','update','remove','test'].includes(task) && ['mcp','voice','all'].includes(key),'Operação inválida.')
+  ensure(['install','repair','update','remove','test'].includes(task) && ['mcp','voice','all'].includes(key),'OperaÃ§Ã£o invÃ¡lida.')
   const selected=key==='all'?['mcp','voice']:[key]
   if(task==='remove' && !await approve('Remover componente','Remover '+(key==='voice'?'Genesis Voice':'Genesis MCP')+'?',
-    'Os arquivos gerenciados irão para a Lixeira. O registro do MCP será restaurado ao removê-lo. Os backups ficam disponíveis.','Remover')) return
+    'Os arquivos gerenciados irÃ£o para a Lixeira. O registro do MCP serÃ¡ restaurado ao removÃª-lo. Os backups ficam disponÃ­veis.','Remover')) return
   const upToDate=task==='update' && (await manager.inventory(ctx)).mcp?.version===app.getVersion()
   if (selected.includes('mcp') && !['remove','test'].includes(task) && !upToDate) {
     const open=await diag.locate(ctx,await manager.inventory(ctx))
-    if(open.exe && !await approve('Instalação','Registrar o Genesis MCP em SAFE MODE?',
-      (open.config?'Será criado um backup antes de atualizar ':'Será criada a configuração ')+(open.config||open.defaultConfig)+'.\nO aplicativo usará Python e uv privados.','Continuar')) return
+    if(open.exe && !await approve('InstalaÃ§Ã£o','Registrar o Genesis MCP em SAFE MODE?',
+      (open.config?'SerÃ¡ criado um backup antes de atualizar ':'SerÃ¡ criada a configuraÃ§Ã£o ')+(open.config||open.defaultConfig)+'.\nO aplicativo usarÃ¡ Python e uv privados.','Continuar')) return
   }
   for (const kind of selected) {
     show('start',kind==='mcp'?'Genesis MCP':'Genesis Voice')
@@ -105,16 +119,16 @@ async function start() {
       if(!win.isDestroyed()) win.webContents.send('activity',{kind:'bytes',done,total})
     }}
   Menu.setApplicationMenu(null)
-  win=new BrowserWindow({title:'AI Gênesis',width:1180,height:815,minWidth:900,minHeight:685,
+  win=new BrowserWindow({title:'AI GÃªnesis',width:1180,height:815,minWidth:900,minHeight:685,
     show:false,backgroundColor:'#101622',icon:path.join(__dirname,'../ui/genesis.png'),
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,devTools:!app.isPackaged}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',event=>event.preventDefault())
   win.webContents.session.setPermissionRequestHandler((_wc,_p,cb)=>cb(false))
-  win.on('close',event=>{if(busy){event.preventDefault();show('warn','Aguarde a operação terminar antes de fechar.')}})
+  win.on('close',event=>{if(busy){event.preventDefault();show('warn','Aguarde a operaÃ§Ã£o terminar antes de fechar.')}})
   ipcMain.handle('operation',async(event,task,key)=>{
-    if(event.senderFrame!==win.webContents.mainFrame || event.senderFrame.url!==pathToFileURL(ui).href || busy) return {error:'Operação indisponível.'}
-    if(smoke && task!=='diagnose') return {error:'Janela de verificação.'}
+    if(event.senderFrame!==win.webContents.mainFrame || event.senderFrame.url!==pathToFileURL(ui).href || busy) return {error:'OperaÃ§Ã£o indisponÃ­vel.'}
+    if(smoke && task!=='diagnose') return {error:'Janela de verificaÃ§Ã£o.'}
     busy=true
     let error
     try {await action(ctx,task,key)} catch(e) {error=describe(e)}
@@ -138,5 +152,6 @@ async function start() {
     app.exit(0)
   }
 }
-app.whenReady().then(start).catch(()=>{ if(!smoke) dialog.showErrorBox('AI Gênesis','Não foi possível abrir o painel. Confira o acesso à pasta local.');app.exit(1) })
+app.whenReady().then(start).catch(()=>{ if(!smoke) dialog.showErrorBox('AI GÃªnesis','NÃ£o foi possÃ­vel abrir o painel. Confira o acesso Ã  pasta local.');app.exit(1) })
 app.on('window-all-closed',()=>app.quit())
+

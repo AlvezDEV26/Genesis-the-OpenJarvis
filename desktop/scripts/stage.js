@@ -16,6 +16,7 @@ async function stage() {
   }
   const allow=[
     ...Object.keys(pins),'config/Genesis-Mode.ps1','THIRD_PARTY_NOTICES.md','docs/MODELOS-E-LICENCAS.md',
+    'skill/genesis/SKILL.md',
     'Genesis-Voice/bin/LICENSE','Genesis-Voice/bin/THIRD_PARTY_NOTICES.md',
     'Genesis-MCP/run.py','Genesis-MCP/requirements.lock',
     ...['__init__','runtime','schemas','server','tools/clipboard','tools/desktop','tools/system','tools/web','windows']
@@ -38,10 +39,11 @@ async function stage() {
   const bin=path.join(out,'Genesis-Voice','bin')
   const data=JSON.parse((await fs.readFile(path.join(source,'Genesis-Voice/bin/settings.json'),'utf8')).replace(/^\uFEFF/,''))
   const {SilenceMs,Threshold,BargeIn,Speaker,TimeoutSeconds}=data
-  ensure([SilenceMs,Threshold,Speaker,TimeoutSeconds].every(Number.isInteger) && typeof BargeIn==='boolean','Template de voz inválido.')
+  ensure([SilenceMs,Threshold,Speaker,TimeoutSeconds].every(Number.isInteger) && typeof BargeIn==='boolean','Template de voz invÃ¡lido.')
   await fs.writeFile(path.join(bin,'settings.json'),JSON.stringify({SilenceMs,Threshold,BargeIn,Speaker,TimeoutSeconds}))
   execFileSync(path.join(process.env.SystemRoot,'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
     ['/nologo','/target:exe','/platform:x64','/out:'+path.join(bin,'VoiceProbe.exe'),path.resolve('scripts/VoiceProbe.cs')],{stdio:'inherit'})
-  console.log('Componentes de distribuição conferidos.')
+  console.log('Componentes de distribuiÃ§Ã£o conferidos.')
 }
 stage().catch(err=>{ console.error(err.message);process.exitCode=1 })
+
